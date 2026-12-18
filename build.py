@@ -122,11 +122,12 @@ V = str(crc(open(WEB + '/app.js', encoding='utf-8').read() + open(WEB + '/style.
 for f in ('app.js', 'style.css', 'favicon.svg'): shutil.copy(f'{WEB}/{f}', f'{OUT}/{f}')
 open(OUT + '/CNAME', 'w').write('web6.subsidyking.tw\n')
 PERIOD = f'{ymd(dmin)}–{ymd(dmax)}'
-def page(path, title, desc, ent, noscript, ld):
+def page(path, title, desc, ent, noscript, ld, bc=None):
     url = HOST + '/' + (path if path != 'index.html' else '')
     h = (tpl.replace('__TITLE__', html.escape(title)).replace('__DESC__', html.escape(desc, quote=True))
          .replace('__URL__', url).replace('__ENT__', json.dumps(ent, ensure_ascii=False).replace('</', '<\\/'))
          .replace('__NOSCRIPT__', noscript).replace('__LD__', json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'))
+         .replace('__BC__', '<script type="application/ld+json">' + json.dumps(bc, ensure_ascii=False).replace('</', '<\\/') + '</script>' if bc else '')
          .replace('__V__', V).replace('__PERIOD__', PERIOD).replace('__BUILT__', meta['built']))
     os.makedirs(os.path.dirname(OUT + '/' + path) or OUT, exist_ok=True)
     p = OUT + '/' + path
@@ -135,8 +136,9 @@ def page(path, title, desc, ent, noscript, ld):
 ORG = {'@type': 'Organization', 'name': '仁禾管理顧問', 'email': 'tommyliu2009@gmail.com'}
 desc0 = f'用政府電子採購網決標公告分析 {len(C):,} 件標案（{PERIOD}）：依機關、採購類別、關鍵字查歷年得標廠商排行、決標金額、平均投標家數、得標集中度與決標價比。'
 urls = [page('index.html', '標案競爭情報儀表板｜機關得標廠商、決標金額與競爭分析', desc0, None,
-             f'<p>{html.escape(desc0)}</p>',
-             {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '標案競爭情報', 'url': HOST + '/', 'description': desc0, 'inLanguage': 'zh-Hant-TW', 'publisher': ORG})]
+             f'<h1>標案競爭情報儀表板</h1><p>{html.escape(desc0)}</p>',
+             {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '標案競爭情報', 'url': HOST + '/', 'description': desc0, 'inLanguage': 'zh-Hant-TW', 'publisher': ORG},
+             {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '標案競爭情報', 'item': HOST + '/'}]})]
 TN = {'u': '機關', 'v': '廠商', 'c': '採購類別', 'k': '關鍵字'}
 seo = [('u', x[0]) for x in IDX['u'][:500]] + [('c', x[0]) for x in IDX['c']] + [('k', x[0]) for x in IDX['k']] + [('v', x[0]) for x in sorted(IDX['v'], key=lambda x: -x[2])[:300]]
 keep = set()
@@ -153,7 +155,8 @@ for t, nm in seo:
                 + (f'，平均投標 {o["nb"]} 家' if o['nb'] else '') + f'，主要得標廠商：{top}。')
     ld = {'@context': 'https://schema.org', '@type': 'Dataset', 'name': title.split('｜')[0], 'description': desc, 'url': HOST + '/' + p,
           'inLanguage': 'zh-Hant-TW', 'creator': ORG, 'isBasedOn': '政府電子採購網決標公告', 'temporalCoverage': f'{ymd(dmin)[:10].replace("/", "-")}/{ymd(dmax).replace("/", "-")}'}
-    urls.append(page(p, title, desc, {'t': t, 'name': nm}, f'<h1>{html.escape(title.split("｜")[0])}</h1><p>{html.escape(desc)}</p>', ld))
+    bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '標案競爭情報', 'item': HOST + '/'}, {'@type': 'ListItem', 'position': 2, 'name': f'{TN[t]}：{nm}', 'item': HOST + '/' + p}]}
+    urls.append(page(p, title, desc, {'t': t, 'name': nm}, f'<h1>{html.escape(title.split("｜")[0])}</h1><p>{html.escape(desc)}</p>', ld, bc))
 for t in 'ucvk':  # 移除不再列入的舊靜態頁
     for f in glob.glob(f'{OUT}/{t}/*.html'):
         if os.path.relpath(f, OUT) not in keep: os.remove(f)
