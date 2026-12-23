@@ -133,7 +133,7 @@ def page(path, title, desc, ent, noscript, ld, bc=None):
     p = OUT + '/' + path
     if not (os.path.exists(p) and open(p, encoding='utf-8').read() == h): open(p, 'w', encoding='utf-8').write(h)
     return url
-ORG = {'@type': 'Organization', 'name': '仁禾管理顧問', 'email': 'tommyliu2009@gmail.com'}
+ORG = {'@type': 'Organization', 'name': '仁禾資訊管理', 'email': 'tommyliu2009@gmail.com'}
 desc0 = f'用政府電子採購網決標公告分析 {len(C):,} 件標案（{PERIOD}）：依機關、採購類別、關鍵字查歷年得標廠商排行、決標金額、平均投標家數、得標集中度與決標價比。'
 urls = [page('index.html', '標案競爭情報儀表板｜機關得標廠商、決標金額與競爭分析', desc0, None,
              f'<h1>標案競爭情報儀表板</h1><p>{html.escape(desc0)}</p>',
@@ -171,7 +171,7 @@ open(OUT + '/llms.txt', 'w', encoding='utf-8').write(f"""# 標案競爭情報儀
 - 資料來源：政府電子採購網決標公告（經標案王彙整），每日更新；目前涵蓋 {PERIOD}，共 {len(C):,} 件已決標案件、{len(IDX['u']):,} 個機關、{len(IDX['v']):,} 家得標廠商。
 - 指標：得標件數、決標金額（多家共同得標時金額平均分攤）、平均投標家數、單一廠商投標比例、HHI 得標集中度、前三大廠商占比、決標價比（決標金額÷預算，只計 5%–150% 的案件）、同一案連續得標。
 - 查詢方式：首頁搜尋機關、廠商、採購類別或熱門關鍵字。
-- 維護：仁禾管理顧問（tommyliu2009@gmail.com）
+- 維護：仁禾資訊管理（tommyliu2009@gmail.com）
 """)
 open(OUT + '/404.html', 'w', encoding='utf-8').write(open(OUT + '/index.html', encoding='utf-8').read())
 print('頁面', len(urls), '完成', meta['built'])
